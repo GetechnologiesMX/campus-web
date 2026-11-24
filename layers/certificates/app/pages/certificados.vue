@@ -70,7 +70,7 @@ function issuedOn(certificate: Certificate) {
     <div v-else class="empty">
       <h2>Aún no tienes certificados</h2>
       <p class="muted">Aparecen aquí cuando apruebas un curso.</p>
-      <a :href="config.public.learnerDashboardUrl" class="btn btn-secondary">Ir a mis cursos</a>
+      <NuxtLink to="/mis-cursos" class="btn btn-secondary">Ir a mis cursos</NuxtLink>
     </div>
   </div>
 </template>
