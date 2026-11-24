@@ -29,6 +29,14 @@ watch(data, (editor) => { if (editor) load(editor) }, { immediate: true })
 
 const MAX_SIGNATORIES = 4
 const catalog = computed(() => data.value?.catalog)
+// The picker lists active designs; a course on a design that was deactivated since keeps showing it.
+const pickerDesigns = computed<CertificateDesignOption[]>(() => {
+  const list = catalog.value?.designs ?? []
+  const saved = data.value?.design.design
+  return saved && !list.some(d => d.key === saved)
+    ? [...list, { key: saved, label: saved, description: 'Diseño desactivado: este curso lo conserva.', builtin: false }]
+    : list
+})
 
 const busy = ref<'design' | 'signatories' | 'activation' | 'upload' | null>(null)
 const designError = ref('')
@@ -136,6 +144,8 @@ const assetSrc = (path: string) => (path.startsWith('/') ? `${config.public.lmsU
     </div>
     <p v-else-if="status === 'pending' && !data" class="muted">Cargando el certificado…</p>
 
+    <CertificatesDisabledNotice v-else-if="data && !data.enabled" />
+
     <template v-else-if="data && catalog">
       <section class="admin-panel">
         <div class="status-head">
@@ -165,14 +175,17 @@ const assetSrc = (path: string) => (path.startsWith('/') ? `${config.public.lmsU
         <p class="muted panel-intro">Elige un diseño y ajusta sus colores, fuente y textos. Los cambios aplican a todos los certificados del curso.</p>
         <div v-if="designError" class="notice notice-error" role="alert">{{ designError }}</div>
 
-        <fieldset class="field designs">
-          <legend>Diseño</legend>
-          <label v-for="option in catalog.designs" :key="option.key" class="design" :class="{ selected: form.design === option.key }">
-            <input v-model="form.design" type="radio" name="cert-design" :value="option.key" class="visually-hidden">
-            <strong>{{ option.label }}</strong>
-            <span class="muted">{{ option.description }}</span>
-          </label>
-        </fieldset>
+        <div class="field">
+          <span class="label">Diseño</span>
+          <CertificateDesignCarousel
+            v-model="form.design"
+            :designs="pickerDesigns"
+            :values="form"
+            :signatories="signatories"
+            :course-title="courseTitle"
+          />
+          <p class="field-hint">Las miniaturas usan tus colores, fuente y textos aunque aún no los guardes. Los diseños nuevos se suben en <NuxtLink to="/admin/certificados?tab=disenos">Certificados → Diseños</NuxtLink>.</p>
+        </div>
 
         <div class="field-row">
           <div class="field">
@@ -291,32 +304,6 @@ const assetSrc = (path: string) => (path.startsWith('/') ? `${config.public.lmsU
 .state.on {
   background: color-mix(in srgb, var(--ui-success) 18%, transparent);
   color: var(--ui-success);
-}
-
-.designs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  border: 0;
-  padding: 0;
-}
-
-.design {
-  display: grid;
-  gap: 4px;
-  padding: 14px 16px;
-  border: 2px solid var(--ui-border);
-  border-radius: var(--brand-radius-sm);
-  cursor: pointer;
-}
-
-.design.selected {
-  border-color: var(--ui-primary);
-}
-
-.design:focus-within {
-  outline: 2px solid var(--ui-primary);
-  outline-offset: 2px;
 }
 
 input[type='color'] {

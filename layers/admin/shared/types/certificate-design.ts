@@ -4,6 +4,63 @@ export interface CertificateDesignOption {
   key: string
   label: string
   description: string
+  /** A Campus design (a file of the plugin, read only); false for uploaded ones. */
+  builtin?: boolean
+}
+
+/** Whether certificates are on (`make certificados-on/off`) and issued automatically. */
+export interface CertificateStatus {
+  enabled: boolean
+  html_view: boolean
+  custom_templates: boolean
+  auto_generation: boolean
+}
+
+/** A design in the Certificados page (`/api/admin/certificates/designs/`). */
+export interface CertificateDesignSummary extends CertificateDesignOption {
+  builtin: boolean
+  is_active: boolean
+  modified?: string | null
+  modified_by?: string
+}
+
+export interface CertificateDesignDetail extends CertificateDesignSummary {
+  /** Jinja source. */
+  html: string
+}
+
+export interface CertificateDesignList {
+  designs: CertificateDesignSummary[]
+  /** Variable name -> what it holds, for the HTML editor. */
+  variables: Record<string, string>
+}
+
+/** General settings Open edX uses on every certificate. */
+export interface CertificateGeneralSettings {
+  platform_name: string
+  logo_src: string
+  company_about_url: string
+  company_privacy_url: string
+  company_tos_url: string
+  company_verified_certificate_url: string
+}
+
+export interface IssuedCertificate {
+  username: string
+  name: string
+  course_id: string
+  course_title: string
+  mode: string
+  status: string
+  created: string | null
+  url: string
+}
+
+export interface IssuedCertificatePage {
+  count: number
+  page: number
+  page_size: number
+  results: IssuedCertificate[]
 }
 
 export interface CertificateFontOption {
@@ -29,6 +86,7 @@ export interface CertificateCatalog {
   fonts: CertificateFontOption[]
   defaults: CertificateDesignValues
   limits: { text: number }
+  status: Partial<CertificateStatus>
 }
 
 export interface CertificateSignatory {
@@ -42,6 +100,8 @@ export interface CertificateSignatory {
 
 export interface CertificateEditor {
   catalog: CertificateCatalog
+  /** False when certificates are off on the platform: the tab only shows a notice. */
+  enabled: boolean
   /** What the course has saved; fields it lacks use the catalog defaults. */
   design: Partial<CertificateDesignValues>
   /** Null until the first signatories are saved. */

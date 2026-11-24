@@ -14,6 +14,7 @@ const items = [
   { label: 'Ventas', icon: 'i-lucide-receipt-text', to: '/admin/ventas' },
   { label: 'Promociones', icon: 'i-lucide-badge-percent', to: '/admin/promociones' },
   { label: 'Convenios', icon: 'i-lucide-building-2', to: '/admin/convenios' },
+  { label: 'Certificados', icon: 'i-lucide-award', to: '/admin/certificados' },
 ]
 const isActive = (item: { to: string, exact?: boolean }) =>
   item.exact ? route.path === item.to : route.path.startsWith(item.to)
@@ -367,8 +368,29 @@ main {
   }
 }
 
-.field label {
+.field label,
+.field .label {
   font-size: 0.92rem;
+}
+
+.field .label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+/* Fields side by side start on the same line (the sibling margin is for stacked fields). */
+.field-row > .field + .field {
+  margin-top: 0;
+}
+
+.field-row.start {
+  align-items: start;
+}
+
+.field input[type='checkbox'] {
+  width: auto;
+  accent-color: var(--ui-primary);
 }
 
 .field-hint {
