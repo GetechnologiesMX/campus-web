@@ -68,10 +68,11 @@ export interface AdminOrder {
   promotion_code: string
   currency: string
   /**
+   * "purchase": paid online through a payment gateway.
    * "agreement": redeemed with a company code (amount 0, billed outside the platform).
    * "promotion": a 100% discount code (amount 0, no payment).
    */
-  origin: 'stripe' | 'agreement' | 'promotion'
+  origin: 'purchase' | 'agreement' | 'promotion'
   status: OrderStatus
   access: OrderAccess
   access_error: string
