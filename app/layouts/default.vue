@@ -89,6 +89,7 @@ const mapLinkUrl = `https://www.openstreetmap.org/?mlat=${contact.lat}&mlon=${co
                 </svg>
               </button>
               <div v-show="userMenuOpen" id="user-menu" class="user-menu-content">
+                <NuxtLink to="/certificados">Mis certificados</NuxtLink>
                 <a :href="profileUrl!">Perfil</a>
                 <a :href="user.header_urls.account_settings">Cuenta</a>
                 <a :href="logoutUrl!">Cerrar sesión</a>

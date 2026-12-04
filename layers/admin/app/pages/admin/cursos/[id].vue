@@ -25,13 +25,15 @@ const tabs = [
   { value: 'contenido', label: 'Contenido' },
   { value: 'informacion', label: 'Información' },
   { value: 'venta', label: 'Precio y venta' },
+  { value: 'certificado', label: 'Certificado' },
 ] as const
 type Tab = typeof tabs[number]['value']
 // Content needs the course in Open edX; until then the page opens on the sale status.
 const tab = computed<Tab>({
   get: () => {
     const asked = tabs.find(t => t.value === route.query.tab)?.value
-    if (asked && (asked !== 'contenido' || courseKey.value)) return asked
+    // Content and the certificate live in Open edX: they need the course to exist there.
+    if (asked && ((asked !== 'contenido' && asked !== 'certificado') || courseKey.value)) return asked
     return courseKey.value ? 'contenido' : 'venta'
   },
   set: value => navigateTo({ query: { ...route.query, tab: value === 'contenido' ? undefined : value } }, { replace: true }),
@@ -111,7 +113,7 @@ const publicUrl = computed(() => (product.value?.status === 'on_sale' && courseK
           class="chip"
           :aria-selected="tab === t.value"
           :aria-controls="`panel-${t.value}`"
-          :disabled="t.value === 'contenido' && !courseKey"
+          :disabled="(t.value === 'contenido' || t.value === 'certificado') && !courseKey"
           @click="tab = t.value"
         >
           {{ t.label }}
@@ -128,6 +130,7 @@ const publicUrl = computed(() => (product.value?.status === 'on_sale' && courseK
           <p v-else class="muted">Cargando el temario desde Open edX…</p>
         </template>
         <AdminCourseInfo v-else-if="tab === 'informacion'" :product="product" @saved="saved" />
+        <AdminCourseCertificate v-else-if="tab === 'certificado' && courseKey" :course-key="courseKey" />
         <AdminCourseSale v-else :product="product" @saved="saved" />
       </div>
     </template>
